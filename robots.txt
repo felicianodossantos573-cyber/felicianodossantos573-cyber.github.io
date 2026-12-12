@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://felicianodossantos573-cyber.github.io/sitemap.xml
