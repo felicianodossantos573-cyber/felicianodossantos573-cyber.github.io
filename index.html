@@ -20,6 +20,11 @@ h2{font-size:clamp(24px,6vw,36px);font-style:italic;margin:30px 0 10px}h2 b{colo
 .card h3{margin:0 0 6px;font-size:19px}.card p{margin:0;color:#d7dde6;line-height:1.55}
 .credits{text-align:center;font-size:clamp(18px,5vw,24px);font-weight:900;margin:34px 0 4px}
 .credits b{color:#f5c542}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(96vw,760px);margin:18px auto 4px}
+.counter{background:linear-gradient(180deg,#24101c,#12070f);border:2px solid #f5c542;border-radius:18px;padding:14px 10px;box-shadow:0 12px 34px rgba(245,197,66,.22)}
+.counter .label{display:block;color:#fff;font-weight:900;font-size:clamp(16px,4.4vw,22px);line-height:1.25}
+.counter .num{display:block;color:#ffd23f;font-weight:1000;font-size:clamp(38px,10vw,64px);line-height:1.05;margin-top:4px}
+@media(max-width:520px){.counters{grid-template-columns:1fr}}
 .views{text-align:center;color:#c9d2e0;font-weight:800;font-size:18px;margin:16px 0 40px}
 .views .n{color:#ffd23f;font-size:30px;font-weight:900}
 </style></head><body>
@@ -30,6 +35,10 @@ h2{font-size:clamp(24px,6vw,36px);font-style:italic;margin:30px 0 10px}h2 b{colo
 <p><span class="badge">🔥 Versão mais nova v4.6 · atualizado 12 dez 2026</span></p>
 <a class="play" href="./jogo.html">▶ JOGAR</a>
 <p class="sub">📱 No celular, vira a tela para a horizontal.</p>
+<div class="counters" aria-label="Contadores do Reino Tenebroso">
+<div class="counter"><span class="label">👀 Pessoas que entraram no site:</span><span class="num views-num">…</span></div>
+<div class="counter"><span class="label">🎮 Pessoas que testaram o jogo:</span><span class="num played-num">…</span></div>
+</div>
 </div>
 <div class="wrap">
 <h2>🎬 Vê como o <b>jogo é</b></h2>
@@ -48,15 +57,20 @@ h2{font-size:clamp(24px,6vw,36px);font-style:italic;margin:30px 0 10px}h2 b{colo
 <section class="card"><h3>📲 APK no celular</h3><p>Existe APK Android do Reino Tenebroso (offline contra bots, instala por cima da versão anterior sem desinstalar). Pede a versão mais nova ao Feliciano.</p></section>
 <section class="card"><h3>💡 Dicas de campeão</h3><p>Pousa longe da multidão, pega uma arma rápido, usa fones para ouvir passos e tiros, fica dentro da zona segura e guarda a habilidade para o fim da briga. BOOYAH do Caos! 👑</p></section>
 <p class="credits">👑 Criado por <b>Feliciano</b>, com ajuda da <b>Suzana</b> e do <b>Muse</b></p>
-<p class="views">👀 Pessoas que entraram no site: <span class="n" id="views">…</span><br/>
-🎮 Pessoas que testaram o jogo: <span class="n" id="played">…</span></p>
+<p class="views">👀 Pessoas que entraram no site: <span class="n views-num">…</span><br/>
+🎮 Pessoas que testaram o jogo: <span class="n played-num">…</span></p>
 </div>
 <script src="./trailer.js"></script>
 <script>
 document.getElementById('trailer').src = window.REINO_TRAILER;
+function setNums(cls, val){ document.querySelectorAll('.'+cls).forEach(function(el){ el.textContent = val; }); }
 fetch('https://hits.sh/felicianodossantos573-cyber.github.io/chaos-reign.svg')
   .then(r => r.text())
-  .then(t => { var m = t.match(/hits:\s*([0-9,]+)/); document.getElementById('views').textContent = m ? m[1] : '—'; })
-  .catch(function(){ document.getElementById('views').textContent = '—'; });
+  .then(t => { var m = t.match(/hits:\s*([0-9,]+)/); setNums('views-num', m ? m[1] : '—'); })
+  .catch(function(){ setNums('views-num', '—'); });
+fetch('https://abacus.jasoncameron.dev/get/chaos-reign-feliciano/testaram')
+  .then(r => r.json())
+  .then(d => { setNums('played-num', (d && typeof d.value === 'number') ? String(d.value) : '—'); })
+  .catch(function(){ setNums('played-num', '—'); });
 </script>
 </body></html>
