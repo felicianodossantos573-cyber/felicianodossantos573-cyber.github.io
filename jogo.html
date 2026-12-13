@@ -6,19 +6,22 @@
 <script>
 // Pessoas únicas: este aparelho conta UMA vez só em cada contador
 // (entrou no site + testou o jogo). Recarregar não conta de novo.
+// Sem Termos de Privacidade: conta direto ao abrir o jogo, com novas
+// tentativas se a rede falhar; a marca só fica depois de contar mesmo.
 (function(){
-  function contarUmaVez(flag, chave){
-    try {
-      if (localStorage.getItem(flag) === '1') return;
-      localStorage.setItem(flag, '1');
-      if (localStorage.getItem(flag) !== '1') return; // sem marca guardada, não conta
-    } catch(e) { return; }
-    fetch('https://abacus.jasoncameron.dev/hit/reino-tenebroso-feliciano-v2/' + chave).catch(function(){});
+  function contarUmaVez(flag, chave, tentativas){
+    try { if (localStorage.getItem(flag) === '1') return; } catch(e) { return; }
+    fetch('https://abacus.jasoncameron.dev/hit/reino-tenebroso-feliciano-v2/' + chave, { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && typeof d.value === 'number') {
+          try { localStorage.setItem(flag, '1'); localStorage.setItem('rt-num-' + chave, String(d.value)); } catch(e) {}
+        } else if (tentativas < 5) setTimeout(function(){ contarUmaVez(flag, chave, tentativas + 1); }, tentativas * 2000);
+      })
+      .catch(function(){ if (tentativas < 5) setTimeout(function(){ contarUmaVez(flag, chave, tentativas + 1); }, tentativas * 2000); });
   }
-  function contar(){ contarUmaVez('rt-pessoa-entrou-v2', 'pessoas-entraram'); contarUmaVez('rt-pessoa-testou-v2', 'pessoas-testaram'); }
-  function termosAceites(){ try { return localStorage.getItem('rt-termos-privacidade-v1') === 'aceite'; } catch(e) { return false; } }
-  if (termosAceites()) contar();
-  else { var espera = setInterval(function(){ if (termosAceites()) { clearInterval(espera); contar(); } }, 1000); }
+  contarUmaVez('rt-pessoa-entrou-v2', 'pessoas-entraram', 1);
+  contarUmaVez('rt-pessoa-testou-v2', 'pessoas-testaram', 1);
 })();
 </script>
 <script type="module" src="./assets/jogo.js"></script></body></html>
