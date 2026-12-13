@@ -92,7 +92,7 @@ h2{font-size:clamp(24px,6vw,36px);font-style:italic;margin:30px 0 10px}h2 b{colo
 <h2>🔒 Termos de <b>Privacidade</b></h2>
 <section class="card"><h3>🔒 A tua privacidade no Reino Tenebroso</h3>
 <p>• O nome que escolhes ao apertar Jogar é só para o jogo e <b>não aparece publicamente</b> no site.<br/>
-• No site público aparecem apenas <b>números de pessoas</b>: quantas entraram no site e quantas testaram o jogo, contando contigo — sem nomes.<br/>
+• No site público aparecem apenas <b>números de pessoas únicas</b>: quantas pessoas entraram no site e quantas testaram o jogo, contando contigo — sem nomes. Cada aparelho conta <b>uma vez só</b>: recarregar a página não conta de novo. Os contadores foram <b>zerados</b> e recomeçaram do zero com esta contagem por pessoa.<br/>
 • As opiniões aparecem como «Jogador do Reino», sem mostrar quem escreveu.<br/>
 • O progresso do jogo fica guardado no teu aparelho.</p></section>
 <script>
@@ -110,13 +110,31 @@ document.getElementById('op-enviar').addEventListener('click',function(){var t=d
 <script>
 document.getElementById('trailer').src = window.REINO_TRAILER;
 function setNums(cls, val){ document.querySelectorAll('.'+cls).forEach(function(el){ el.textContent = val; }); }
-fetch('https://abacus.jasoncameron.dev/hit/chaos-reign-feliciano/entraram')
-  .then(r => r.json())
-  .then(d => { setNums('views-num', (d && typeof d.value === 'number') ? String(d.value) : '—'); })
-  .catch(function(){ setNums('views-num', '—'); });
-fetch('https://abacus.jasoncameron.dev/get/chaos-reign-feliciano/testaram')
-  .then(r => r.json())
-  .then(d => { setNums('played-num', (d && typeof d.value === 'number') ? String(d.value) : '—'); })
-  .catch(function(){ setNums('played-num', '—'); });
+// Contadores de PESSOAS únicas (zerados e recomeçados do zero): cada
+// aparelho conta UMA vez só — recarregar a página não conta de novo.
+// A marca fica guardada no aparelho; sem guardar marca, não conta.
+function pessoasUnicas(flag, chave, cls, contar){
+  var jaContou = true;
+  try {
+    jaContou = localStorage.getItem(flag) === '1';
+    if (!jaContou && contar) {
+      localStorage.setItem(flag, '1');
+      jaContou = localStorage.getItem(flag) !== '1'; // se não guardou, não conta
+      if (!jaContou) {
+        fetch('https://abacus.jasoncameron.dev/hit/reino-tenebroso-feliciano-v2/' + chave)
+          .then(r => r.json())
+          .then(d => { setNums(cls, (d && typeof d.value === 'number') ? String(d.value) : '0'); })
+          .catch(function(){ setNums(cls, '—'); });
+        return;
+      }
+    }
+  } catch(e) { jaContou = true; }
+  fetch('https://abacus.jasoncameron.dev/get/reino-tenebroso-feliciano-v2/' + chave)
+    .then(r => r.json())
+    .then(d => { setNums(cls, (d && typeof d.value === 'number') ? String(d.value) : '0'); })
+    .catch(function(){ setNums(cls, '—'); });
+}
+pessoasUnicas('rt-pessoa-entrou-v2', 'pessoas-entraram', 'views-num', true);
+pessoasUnicas('rt-pessoa-testou-v2', 'pessoas-testaram', 'played-num', false);
 </script>
 </body></html>
